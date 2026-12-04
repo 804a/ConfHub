@@ -63,12 +63,6 @@
   border-color: #4c6ef5;
 }
 
-.day-btn.active {
-  background: #4c6ef5;
-  color: #fff;
-  border-color: #4c6ef5;
-}
-
 .talk-list {
   display: flex;
   flex-direction: column;
@@ -151,7 +145,7 @@
 
 .talk-card .btn {
   align-self: center;
-  white-space: nowrap;
+  white-space: normal;
 }
 
 .conflict-message {
@@ -190,7 +184,7 @@
   }
 
   .talk-card {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 12px;
     padding: 14px 16px;
   }
@@ -223,4 +217,63 @@
     flex: 1 1 auto;
     text-align: center;
   }
+}
+.day-btn[aria-pressed="true"] {
+  background: #405cdd;
+  color: #fff;
+  border-color: #405cdd;
+}
+
+.schedule-preference {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0;
+  font-size: 14px;
+}
+
+.schedule-day { margin-top: 24px; }
+.schedule-day h2 { margin: 0; font-size: 19px; }
+.schedule-slot { margin-top: 16px; }
+.schedule-slot h3 { margin: 0 0 8px; font-size: 15px; color: #454b59; }
+.schedule-slot .talk-list { margin-top: 0; }
+
+.talk-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.talk-card .talk-actions { justify-content: flex-end; }
+
+.btn.btn-secondary {
+  color: #2947a1;
+  background: #eef1fa;
+}
+
+.btn.btn-secondary[aria-pressed="true"] {
+  color: #674510;
+  background: #fff2c7;
+}
+
+.btn.btn-danger { background: #b12638; }
+
+dialog {
+  width: min(440px, calc(100vw - 32px));
+  border: 0;
+  border-radius: 12px;
+  padding: 24px;
+  color: #1a1a1a;
+  box-shadow: 0 12px 40px rgb(0 0 0 / 20%);
+}
+
+dialog::backdrop { background: rgb(16 20 30 / 60%); }
+dialog h2 { margin-top: 0; font-size: 20px; }
+dialog .talk-actions { justify-content: flex-end; }
+
+.not-found-heading { text-align: center; margin-bottom: 0; }
+.not-found-heading + .empty-state { padding-top: 16px; }
+
+@media (max-width: 720px) {
+  .talk-card .talk-actions { justify-content: flex-start; }
 }

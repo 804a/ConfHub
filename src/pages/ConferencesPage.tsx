@@ -1,8 +1,10 @@
 import ConferenceCard from '../components/ConferenceCard';
 import EmptyState from '../components/EmptyState';
-import { conferences } from '../data/conferences';
+import { selectCatalog, useAppSelector } from '../store/store';
 
 export default function ConferencesPage() {
+  const conferences = useAppSelector(selectCatalog)?.conferences ?? [];
+
   return (
     <section className="page">
       <div className="toolbar">

@@ -1,27 +1,17 @@
 import { Link, useParams } from 'react-router-dom';
 import EmptyState from '../components/EmptyState';
 import TalkCard from '../components/TalkCard';
-import { getSpeakerById } from '../data/speakers';
-import { getTalksBySpeaker } from '../data/talks';
+import NotFoundPage from './NotFoundPage';
+import { selectCatalog, selectSpeaker, useAppSelector } from '../store/store';
 import { sortTalksByTime } from '../utils/schedule';
 
 export default function SpeakerPage() {
   const { speakerId } = useParams<{ speakerId: string }>();
-  const speaker = speakerId ? getSpeakerById(speakerId) : undefined;
+  const speaker = useAppSelector(state => selectSpeaker(state, speakerId));
+  const catalog = useAppSelector(selectCatalog);
+  if (!speaker || !catalog) return <NotFoundPage title="Спикер не найден" />;
 
-  if (!speaker) {
-    return (
-      <section className="page">
-        <EmptyState
-          icon="🔍"
-          title="Спикер не найден"
-          action={{ label: 'К конференциям', to: '/conferences' }}
-        />
-      </section>
-    );
-  }
-
-  const talks = sortTalksByTime(getTalksBySpeaker(speaker.id));
+  const talks = sortTalksByTime(catalog.talks.filter(talk => talk.speakerId === speaker.id));
 
   return (
     <section className="page">

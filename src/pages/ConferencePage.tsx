@@ -2,32 +2,20 @@ import { Link, useParams } from 'react-router-dom';
 import EmptyState from '../components/EmptyState';
 import SpeakerCard from '../components/SpeakerCard';
 import TrackBadge from '../components/TrackBadge';
-import { getConferenceById } from '../data/conferences';
-import { getTalksByConference } from '../data/talks';
-import { speakers } from '../data/speakers';
+import NotFoundPage from './NotFoundPage';
+import { selectCatalog, selectConference, useAppSelector } from '../store/store';
 import { formatDateRange } from '../utils/format';
 import './ConferencePage.css';
 
 export default function ConferencePage() {
   const { conferenceId } = useParams<{ conferenceId: string }>();
-  const conference = conferenceId ? getConferenceById(conferenceId) : undefined;
+  const catalog = useAppSelector(selectCatalog);
+  const conference = useAppSelector(state => selectConference(state, conferenceId));
+  if (!conference || !catalog) return <NotFoundPage title="Конференция не найдена" />;
 
-  if (!conference) {
-    return (
-      <section className="page">
-        <EmptyState
-          icon="🔍"
-          title="Конференция не найдена"
-          description="Возможно, ссылка устарела или содержит опечатку."
-          action={{ label: 'К списку конференций', to: '/conferences' }}
-        />
-      </section>
-    );
-  }
-
-  const talks = getTalksByConference(conference.id);
-  const speakerIds = Array.from(new Set(talks.map(t => t.speakerId)));
-  const conferenceSpeakers = speakers.filter(s => speakerIds.includes(s.id));
+  const talks = catalog.talks.filter(talk => talk.conferenceId === conference.id);
+  const speakerIds = new Set(talks.map(talk => talk.speakerId));
+  const conferenceSpeakers = catalog.speakers.filter(speaker => speakerIds.has(speaker.id));
 
   return (
     <section className="page">
