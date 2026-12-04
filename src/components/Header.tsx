@@ -1,21 +1,21 @@
 import { Link, NavLink } from 'react-router-dom';
-import { useSchedule } from '../context/ScheduleContext';
+import { selectFavoriteCount, selectScheduleCount, useAppSelector } from '../store/store';
 import './Header.css';
 
 export default function Header() {
-  const { schedule } = useSchedule();
+  const scheduleCount = useAppSelector(selectScheduleCount);
+  const favoriteCount = useAppSelector(selectFavoriteCount);
 
   return (
     <header className="topbar">
-      <div className="topbar-left">
-        <Link to="/conferences" className="brand">ConfHub</Link>
-      </div>
-      <nav className="topbar-right">
-        <NavLink to="/conferences" className={({ isActive }) => isActive ? 'nav-link active' : 'nav-link'}>
-          Конференции
+      <Link to="/" className="brand">ConfHub</Link>
+      <nav className="topbar-right" aria-label="Основная навигация">
+        <NavLink to="/conferences" end>Конференции</NavLink>
+        <NavLink to="/my-schedule">
+          Моё расписание {scheduleCount > 0 && <span className="nav-badge">{scheduleCount}</span>}
         </NavLink>
-        <NavLink to="/my-schedule" className={({ isActive }) => isActive ? 'nav-link active' : 'nav-link'}>
-          Моё расписание {schedule.length > 0 && <span className="badge">{schedule.length}</span>}
+        <NavLink to="/favorites">
+          Избранное {favoriteCount > 0 && <span className="nav-badge">{favoriteCount}</span>}
         </NavLink>
       </nav>
     </header>

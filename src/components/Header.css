@@ -1,100 +1,67 @@
 .topbar {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr; 
-  align-items: center;
-  gap: 16px;
-  padding: 12px 24px;
-  background: #1a1a1a;
-  color: #fff;
-  position: sticky;   
+  position: sticky;
   top: 0;
   z-index: 10;
-}
-
-.topbar-left {
   display: flex;
-  justify-content: flex-start;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 24px;
+  padding: 10px 24px;
+  background: #1a1a1a;
+  color: #fff;
 }
 
 .brand {
+  color: #fff;
+  text-decoration: none;
   font-size: 20px;
   font-weight: 700;
-  color: #fff;
-  text-decoration: none;
-  letter-spacing: 0.5px;
-}
-.brand:hover {
-  opacity: 0.85;
 }
 
-.topbar-center {
+.topbar-right {
   display: flex;
-  justify-content: center;
-  gap: 32px;                
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+  min-width: 0;
 }
 
-.nav-link {
-  position: relative;
-  color: #cfcfcf;
+.topbar-right a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 36px;
+  padding: 4px 0;
+  border-bottom: 2px solid transparent;
+  color: #eee;
+  font-size: 14px;
   text-decoration: none;
-  font-size: 15px;
-  padding: 6px 4px;
-  transition: color 0.15s ease;
 }
 
-.nav-link:hover {
+.topbar-right a:hover, .topbar-right a.active {
+  border-color: #9babff;
   color: #fff;
-}
-
-.nav-link.active {
-  color: #fff;
-  font-weight: 600;
-}
-
-.nav-link.active::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -6px;
-  height: 2px;
-  background: #4c6ef5;
-  border-radius: 2px;
 }
 
 .nav-badge {
   display: inline-block;
-  margin-left: 6px;
-  padding: 1px 7px;
+  padding: 1px 5px;
+  border-radius: 999px;
   background: #4c6ef5;
   color: #fff;
-  border-radius: 999px;
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 600;
-  line-height: 1.4;
 }
 
-
-@media (max-width: 600px) {
+@media (max-width: 550px) {
   .topbar {
-    grid-template-columns: 1fr;
-    grid-template-rows: auto auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
     justify-items: center;
-    gap: 8px;
-    padding: 12px 16px;
+    padding: 8px 12px;
   }
 
-  .topbar-left,
-  .topbar-center,
-  .topbar-right {
-    justify-content: center;
-  }
-
-  .topbar-right {
-    display: none; 
-  }
-
-  .topbar-center {
-    gap: 20px; 
-  }
+  .topbar-right { justify-content: center; gap: 0 10px; }
+  .topbar-right a { font-size: 13px; }
 }
