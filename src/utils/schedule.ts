@@ -45,22 +45,12 @@ export function sortTalksByTime(talks: Talk[]): Talk[] {
   });
 }
 
-/**
- * Группирует доклады по дате.
- * Возвращает объект: { "2025-06-10": [talk, talk], "2025-06-11": [...] }
- * Внутри каждой группы доклады отсортированы по времени начала.
- */
+/** Группирует по дате, сохраняя порядок докладов внутри каждой группы. */
 export function groupTalksByDate(talks: Talk[]): Record<string, Talk[]> {
   const groups: Record<string, Talk[]> = {};
-
   for (const talk of talks) {
     (groups[talk.date] ??= []).push(talk);
   }
-
-  for (const date of Object.keys(groups)) {
-    groups[date].sort((a, b) => a.startTime.localeCompare(b.startTime));
-  }
-
   return groups;
 }
 
@@ -70,4 +60,11 @@ export function groupTalksByDate(talks: Talk[]): Record<string, Talk[]> {
  */
 export function formatTimeRange(start: string, end: string): string {
   return `${start}–${end}`;
+}
+export function findScheduleConflict(talk: Talk, selected: readonly Talk[]): Talk | undefined {
+  return selected.find(other =>
+    other.id !== talk.id &&
+    other.date === talk.date &&
+    talksOverlap(other.startTime, other.endTime, talk.startTime, talk.endTime),
+  );
 }

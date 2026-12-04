@@ -1,135 +1,92 @@
-import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import EmptyState from '../components/EmptyState';
 import FilterPanel from '../components/FilterPanel';
-import TalkCard from '../components/TalkCard';
-import { getConferenceById } from '../data/conferences';
-import { getTalksByConference } from '../data/talks';
-import { speakers } from '../data/speakers';
+import NotFoundPage from './NotFoundPage';
+import ScheduleGroups from '../components/ScheduleGroups';
+import { useScheduleFilters } from '../hooks/useScheduleFilters';
+import { selectCatalog, selectGroupTimeSlots, setGroupTimeSlots, useAppDispatch, useAppSelector } from '../store/store';
+import type { Catalog } from '../data/catalogRepository';
+import type { Conference } from '../types';
 import { sortTalksByTime } from '../utils/schedule';
 import { formatDate } from '../utils/format';
-import type { Level, Track } from '../types';
-import './SchedulePage.css'; 
 
 export default function SchedulePage() {
   const { conferenceId } = useParams<{ conferenceId: string }>();
-  const conference = conferenceId ? getConferenceById(conferenceId) : undefined;
+  const catalog = useAppSelector(selectCatalog);
+  const conference = conferenceId === undefined
+    ? catalog?.conferences[0]
+    : catalog?.conferences.find(item => item.id === conferenceId);
 
-  const allTalks = useMemo(
-    () => (conference ? getTalksByConference(conference.id) : []),
-    [conference],
+  if (!catalog || !conference) return <NotFoundPage title="Конференция не найдена" />;
+  return <ConferenceSchedule conference={conference} catalog={catalog} />;
+}
+
+function ConferenceSchedule({ conference, catalog }: { conference: Conference; catalog: Catalog }) {
+  const dispatch = useAppDispatch();
+  const groupTimeSlots = useAppSelector(selectGroupTimeSlots);
+  const allTalks = catalog.talks.filter(talk => talk.conferenceId === conference.id);
+  const days = [...new Set(allTalks.map(talk => talk.date))].sort();
+  const speakerIds = [...new Set(allTalks.map(talk => talk.speakerId))];
+  const speakers = catalog.speakers.filter(speaker => speakerIds.includes(speaker.id));
+  const { filters, update, reset } = useScheduleFilters({ days, tracks: conference.tracks, speakerIds });
+  const search = filters.search.trim().toLowerCase();
+
+  const matchingTalks = allTalks.filter(talk =>
+    (!filters.day || talk.date === filters.day) &&
+    (!filters.track || talk.track === filters.track) &&
+    (!filters.level || talk.level === filters.level) &&
+    (!filters.speaker || talk.speakerId === filters.speaker),
   );
-
-  const days = useMemo(
-    () => Array.from(new Set(allTalks.map(t => t.date))).sort(),
-    [allTalks],
-  );
-
-  const conferenceSpeakers = useMemo(() => {
-    const ids = new Set(allTalks.map(t => t.speakerId));
-    return speakers.filter(s => ids.has(s.id));
-  }, [allTalks]);
-
-  const [selectedDay, setSelectedDay] = useState<string>('');
-  const [track, setTrack] = useState<Track | 'all'>('all');
-  const [level, setLevel] = useState<Level | 'all'>('all');
-  const [speakerId, setSpeakerId] = useState<string | 'all'>('all');
-  const [query, setQuery] = useState('');
-
-  useEffect(() => {
-    if (days.length > 0 && !days.includes(selectedDay)) {
-      setSelectedDay(days[0]);
-    }
-  }, [days, selectedDay]);
-
-  const resetFilters = () => {
-    setTrack('all');
-    setLevel('all');
-    setSpeakerId('all');
-    setQuery('');
-  };
-
-  const filteredTalks = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    const list = allTalks
-      .filter(t => t.date === selectedDay)
-      .filter(t => track === 'all' || t.track === track)
-      .filter(t => level === 'all' || t.level === level)
-      .filter(t => speakerId === 'all' || t.speakerId === speakerId)
-      .filter(t => q === '' || t.title.toLowerCase().includes(q));
-    return sortTalksByTime(list);
-  }, [allTalks, selectedDay, track, level, speakerId, query]);
-
-  console.log('days:', days, 'selectedDay:', selectedDay, 'filteredTalks:', filteredTalks);
-
-
-  if (!conference) {
-    return (
-      <section className="page">
-        <EmptyState
-          icon="🔍"
-          title="Конференция не найдена"
-          action={{ label: 'К списку конференций', to: '/conferences' }}
-        />
-      </section>
-    );
+  const results = matchingTalks.filter(talk => !search || talk.title.toLowerCase().includes(search));
+  const sorted = sortTalksByTime(results);
+  if (filters.sort === 'title') {
+    sorted.sort((a, b) => a.date.localeCompare(b.date) || a.title.localeCompare(b.title, 'ru'));
+  }
+  if (filters.sort === 'speaker') {
+    const names = new Map(speakers.map(speaker => [speaker.id, speaker.name]));
+    sorted.sort((a, b) => a.date.localeCompare(b.date) ||
+      (names.get(a.speakerId) ?? '').localeCompare(names.get(b.speakerId) ?? '', 'ru'));
   }
 
   return (
     <section className="page">
       <div className="toolbar">
         <div>
-          <Link to={`/conferences/${conference.id}`} className="back">
-            ← К конференции
-          </Link>
+          <Link to={`/conferences/${conference.id}`} className="back">← К конференции</Link>
           <h1>Программа: {conference.title}</h1>
-          <p className="meta">
-            {formatDate(conference.startDate)} — {formatDate(conference.endDate)}
-          </p>
+          <p className="meta">{formatDate(conference.startDate)} — {formatDate(conference.endDate)}</p>
         </div>
       </div>
 
-      {days.length > 1 && (
-        <div className="day-switcher">
-          {days.map(day => (
-            <button
-              key={day}
-              className={day === selectedDay ? 'day-btn active' : 'day-btn'}
-              onClick={() => setSelectedDay(day)}
-            >
-              {formatDate(day)}
+      {days.length > 0 && (
+        <div className="day-switcher" role="group" aria-label="День конференции">
+          {['', ...days].map(day => (
+            <button key={day} className="day-btn" aria-pressed={day === filters.day} onClick={() => update({ day })}>
+              {day ? formatDate(day) : 'Все дни'}
             </button>
           ))}
         </div>
       )}
 
-      <FilterPanel
-        tracks={conference.tracks}
-        speakers={conferenceSpeakers}
-        track={track}
-        level={level}
-        speakerId={speakerId}
-        query={query}
-        onTrackChange={setTrack}
-        onLevelChange={setLevel}
-        onSpeakerChange={setSpeakerId}
-        onQueryChange={setQuery}
-        onReset={resetFilters}
-      />
+      <FilterPanel tracks={conference.tracks} speakers={speakers} filters={filters} onChange={update} onReset={reset} />
 
-      {filteredTalks.length === 0 ? (
+      {filters.sort === 'time' && (
+        <label className="schedule-preference">
+          <input type="checkbox" checked={groupTimeSlots} onChange={event => dispatch(setGroupTimeSlots(event.target.checked))} />
+          Группировать по времени начала
+        </label>
+      )}
+
+      {sorted.length > 0 ? (
+        <ScheduleGroups talks={sorted} groupTimeSlots={filters.sort === 'time' && groupTimeSlots} />
+      ) : (
         <EmptyState
           icon="🔎"
-          title="По выбранным параметрам доклады не найдены"
-          description="Попробуйте изменить фильтры или сбросить их."
-          action={{ label: 'Сбросить фильтры', onClick: resetFilters }}
+          title={allTalks.length === 0 ? 'Доклады пока не опубликованы'
+            : search && matchingTalks.length > 0 ? 'По вашему запросу ничего не найдено'
+            : 'По выбранным фильтрам докладов нет'}
+          action={allTalks.length > 0 ? { label: 'Сбросить фильтры', onClick: reset } : undefined}
         />
-      ) : (
-        <div className="talk-list">
-          {filteredTalks.map(talk => (
-            <TalkCard key={talk.id} talk={talk} />
-          ))}
-        </div>
       )}
     </section>
   );

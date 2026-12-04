@@ -1,49 +1,32 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import EmptyState from '../components/EmptyState';
+import FavoriteButton from '../components/FavoriteButton';
 import LevelBadge from '../components/LevelBadge';
 import TrackBadge from '../components/TrackBadge';
-import { getTalkById } from '../data/talks';
-import { getSpeakerById } from '../data/speakers';
-import { getConferenceById } from '../data/conferences';
-import { useSchedule } from '../context/ScheduleContext';
+import NotFoundPage from './NotFoundPage';
+import {
+  removeScheduleTalk, selectConference, selectIsScheduled, selectSpeaker, selectTalk, tryAddScheduleTalk,
+  useAppDispatch, useAppSelector,
+} from '../store/store';
 import { formatDate } from '../utils/format';
 import { formatTimeRange } from '../utils/schedule';
 import type { Talk } from '../types';
 
 export default function TalkPage() {
   const { talkId } = useParams<{ talkId: string }>();
-  const talk = talkId ? getTalkById(talkId) : undefined;
+  const talk = useAppSelector(state => selectTalk(state, talkId));
+  return talk ? <TalkDetails key={talk.id} talk={talk} /> : <NotFoundPage title="Доклад не найден" />;
+}
 
-  const { addTalk, removeTalk, isInSchedule } = useSchedule();
-  const [conflict, setConflict] = useState<Talk | null>(null);
-
-  if (!talk) {
-    return (
-      <section className="page">
-        <EmptyState
-          icon="🔍"
-          title="Доклад не найден"
-          description="Возможно, ссылка устарела или содержит опечатку."
-          action={{ label: 'К конференциям', to: '/conferences' }}
-        />
-      </section>
-    );
-  }
-
-  const speaker = getSpeakerById(talk.speakerId);
-  const conference = getConferenceById(talk.conferenceId);
-  const inSchedule = isInSchedule(talk.id);
-
-  const handleAdd = () => {
-    const result = addTalk(talk);
-    setConflict(result.ok ? null : result.conflictWith);
-  };
-
-  const handleRemove = () => {
-    removeTalk(talk.id);
-    setConflict(null);
-  };
+function TalkDetails({ talk }: { talk: Talk }) {
+  const dispatch = useAppDispatch();
+  const speaker = useAppSelector(state => selectSpeaker(state, talk.speakerId));
+  const conference = useAppSelector(state => selectConference(state, talk.conferenceId));
+  const inSchedule = useAppSelector(state => selectIsScheduled(state, talk.id));
+  const [conflictId, setConflictId] = useState<string>();
+  const conflict = useAppSelector(state =>
+    conflictId && selectIsScheduled(state, conflictId) ? selectTalk(state, conflictId) : undefined,
+  );
 
   return (
     <section className="page">
@@ -87,26 +70,28 @@ export default function TalkPage() {
         </article>
       )}
 
-      <div className="actions">
+      <div className="talk-actions">
+        <FavoriteButton talkId={talk.id} />
         {inSchedule ? (
-          <button className="btn danger" onClick={handleRemove}>
+          <button className="btn btn-secondary" onClick={() => {
+            dispatch(removeScheduleTalk(talk.id));
+            setConflictId(undefined);
+          }}>
             Удалить из расписания
           </button>
         ) : (
-          <button className="btn" onClick={handleAdd}>
+          <button className="btn" onClick={() => setConflictId(dispatch(tryAddScheduleTalk(talk.id))?.id)}>
             Добавить в моё расписание
           </button>
         )}
       </div>
 
-      {conflict && (
-        <div className="conflict-message">
-          <strong>Конфликт расписания.</strong>{' '}
-          Этот доклад пересекается с «{conflict.title}» (
-          {formatTimeRange(conflict.startTime, conflict.endTime)}, зал {conflict.room}).
-          <button className="btn-link" onClick={() => setConflict(null)}>
-            Понятно
-          </button>
+      {conflict && !inSchedule && (
+        <div className="conflict-message" role="alert">
+          <strong>Конфликт расписания</strong>
+          <p>«{talk.title}» ({formatTimeRange(talk.startTime, talk.endTime)}) пересекается по времени
+            с уже выбранным докладом «{conflict.title}» ({formatTimeRange(conflict.startTime, conflict.endTime)}).</p>
+          <button className="btn-link" onClick={() => setConflictId(undefined)}>Понятно</button>
         </div>
       )}
     </section>

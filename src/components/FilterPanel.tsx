@@ -1,46 +1,50 @@
-import type { Track, Level, Speaker } from '../types';
+import type { Speaker, Track } from '../types';
+import { levelOptions, sortOptions, type ScheduleFilters } from '../utils/scheduleFilters';
 import './FilterPanel.css';
 
 interface Props {
   tracks: Track[];
   speakers: Speaker[];
-  track: Track | 'all';
-  level: Level | 'all';
-  speakerId: string | 'all';
-  query: string;
-  onTrackChange: (v: Track | 'all') => void;
-  onLevelChange: (v: Level | 'all') => void;
-  onSpeakerChange: (v: string | 'all') => void;
-  onQueryChange: (v: string) => void;
+  filters: ScheduleFilters;
+  onChange: (patch: Partial<ScheduleFilters>) => void;
   onReset: () => void;
 }
 
-export default function FilterPanel(props: Props) {
-  console.log('FilterPanel props:', props);
-  console.log('FilterPanel props.tracks:', props.tracks);
+export default function FilterPanel({ tracks, speakers, filters, onChange, onReset }: Props) {
   return (
-    <div className="filter-panel">
+    <div className="filter-panel" role="group" aria-label="Фильтры расписания">
       <input
         type="search"
+        aria-label="Поиск по названию"
         placeholder="Поиск по названию…"
-        value={props.query}
-        onChange={(e) => props.onQueryChange(e.target.value)}
+        maxLength={120}
+        value={filters.search}
+        onChange={event => onChange({ search: event.target.value })}
       />
-      <select value={props.track} onChange={(e) => props.onTrackChange(e.target.value as Track | 'all')}>
-        <option value="all">Все треки</option>
-        {props.tracks.map(t => <option key={t} value={t}>{t}</option>)}
+      <select aria-label="Трек" value={filters.track} onChange={event =>
+        onChange({ track: tracks.find(track => track === event.target.value) ?? '' })
+      }>
+        <option value="">Все треки</option>
+        {tracks.map(track => <option key={track} value={track}>{track}</option>)}
       </select>
-      <select value={props.level} onChange={(e) => props.onLevelChange(e.target.value as Level | 'all')}>
-        <option value="all">Все уровни</option>
-        <option value="BEGINNER">Начальный</option>
-        <option value="INTERMEDIATE">Средний</option>
-        <option value="ADVANCED">Продвинутый</option>
+      <select aria-label="Уровень" value={filters.level} onChange={event =>
+        onChange({ level: levelOptions.find(({ value }) => value === event.target.value)?.value ?? '' })
+      }>
+        <option value="">Все уровни</option>
+        {levelOptions.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
       </select>
-      <select value={props.speakerId} onChange={(e) => props.onSpeakerChange(e.target.value)}>
-        <option value="all">Все спикеры</option>
-        {props.speakers.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
+      <select aria-label="Спикер" value={filters.speaker} onChange={event =>
+        onChange({ speaker: event.target.value })
+      }>
+        <option value="">Все спикеры</option>
+        {speakers.map(speaker => <option key={speaker.id} value={speaker.id}>{speaker.name}</option>)}
       </select>
-      <button className="btn-link" onClick={props.onReset}>Сбросить</button>
+      <select aria-label="Сортировка" value={filters.sort} onChange={event =>
+        onChange({ sort: sortOptions.find(({ value }) => value === event.target.value)?.value ?? 'time' })
+      }>
+        {sortOptions.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
+      </select>
+      <button className="btn-link" onClick={onReset}>Сбросить</button>
     </div>
   );
 }
