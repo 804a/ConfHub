@@ -1,32 +1,59 @@
-# React + TypeScript + Vite
+# ConfHub — лабораторная работа № 2
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+ConfHub — каталог конференций на React, TypeScript, Vite и React Router. В лабораторной добавлены Redux Toolkit, сохраняемое личное расписание и избранное, ссылки на отфильтрованную программу и синхронизация вкладок.
 
-Currently, two official plugins are available:
+## Запуск
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Нужны npm и Node.js 24.15+ в ветке 24 либо Node.js 26+. Использовался Node.js 26.
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+npm ci
+npm run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Откройте адрес из терминала, обычно `http://localhost:5173`. Команды проверки:
+
+```bash
+npm test
+npm run lint
+npm run build
+npm run preview
+```
+
+Для публикации `dist` на статическом хостинге настройте выдачу `index.html` для адресов приложения. Это обеспечивает прямое открытие вложенных маршрутов.
+
+## Состояние
+
+| Где | Что хранится |
+| --- | --- |
+| Redux Toolkit, `catalog` | Конференции, спикеры, доклады и статус загрузки из mock-репозитория |
+| Redux Toolkit, `personal` | ID докладов в личном расписании и избранном, настройка группировки по времени |
+| `localStorage`, ключ `confhub.personal`, версия 1 | Снимок `personal` для восстановления при запуске и обновления других вкладок |
+| Query-параметры | День (`day`), трек (`track`), уровень (`level`), спикер (`speaker`), поиск (`search`), сортировка (`sort`) |
+| Локальное состояние компонентов | Диалог очистки и предупреждение о конфликте |
+
+По умолчанию программа показывает все дни. Внутри дня доклады можно сортировать по времени начала, названию или имени спикера. При сортировке по времени включается настройка группировки по времени начала.
+
+## Маршруты
+
+| Адрес | Экран |
+| --- | --- |
+| `/`, `/conferences` | Список конференций |
+| `/conferences/:conferenceId` | Конференция и её спикеры |
+| `/conferences/:conferenceId/schedule` | Программа выбранной конференции |
+| `/schedule` | Программа первой конференции |
+| `/talks/:talkId` | Страница доклада |
+| `/speakers/:speakerId` | Страница спикера и его доклады |
+| `/my-schedule` | Личное расписание |
+| `/favorites` | Избранные доклады |
+
+Пример ссылки с фильтрами — [день 2, Backend, PostgreSQL](http://localhost:5173/schedule?day=2&track=backend&search=PostgreSQL). Прямой вход — [доклад t1](http://localhost:5173/talks/t1) или [спикер s1](http://localhost:5173/speakers/s1). Неизвестные маршруты и ID показывают страницу 404.
+
+## Быстрая демонстрация
+
+1. Откройте `/talks/t1` и добавьте доклад в расписание. Попробуйте добавить `/talks/t2`: доклады начинаются в одно время. Оба можно добавить в избранное.
+2. Откройте `/my-schedule` во второй вкладке того же адреса. Удалите доклад и проверьте, как изменилась кнопка на первой вкладке.
+3. Откройте `/talks/t1?mockError=1` в новой вкладке. После ошибки нажмите «Повторить попытку». Приложение загрузит доклад и уберёт служебный параметр из URL.
+4. Выполните `npm test` для проверки интервалов, локального хранения, маршрутов, фильтров и подписок Redux.
+
+Архитектура, сценарии проверки и вопросы для защиты подробно описаны в [ОПИСАНИЕ.txt](ОПИСАНИЕ.txt).
