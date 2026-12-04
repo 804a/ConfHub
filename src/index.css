@@ -13,19 +13,9 @@ body {
   padding: 24px 16px;
 }
 
-.topbar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 12px 24px;
-  background: #1a1a1a;
-  color: #fff;
-}
-.topbar a { color: #fff; text-decoration: none; }
-
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
   gap: 16px;
 }
 
@@ -60,3 +50,6 @@ body {
 
 .empty-state { text-align: center; padding: 48px 16px; }
 .empty-icon { font-size: 48px; }
+
+:focus-visible { outline: 2px solid #2649d4; outline-offset: 3px; }
+.topbar :focus-visible { outline-color: #b4c1ff; }
