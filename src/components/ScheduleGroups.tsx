@@ -6,10 +6,9 @@ import TalkCard from './TalkCard';
 interface Props {
   talks: Talk[];
   groupTimeSlots?: boolean;
-  canRemove?: boolean;
 }
 
-export default function ScheduleGroups({ talks, groupTimeSlots = false, canRemove = false }: Props) {
+export default function ScheduleGroups({ talks, groupTimeSlots = false }: Props) {
   return Object.entries(groupTalksByDate(talks)).map(([date, dayTalks]) => {
     const slots = new Map<string, Talk[]>();
     if (groupTimeSlots) {
@@ -26,12 +25,12 @@ export default function ScheduleGroups({ talks, groupTimeSlots = false, canRemov
           <section key={time} className="schedule-slot">
             <h3>{time}</h3>
             <div className="talk-list">
-              {slot.map(talk => <TalkCard key={talk.id} talk={talk} canRemove={canRemove} />)}
+              {slot.map(talk => <TalkCard key={talk.id} talk={talk} />)}
             </div>
           </section>
         )) : (
           <div className="talk-list">
-            {dayTalks.map(talk => <TalkCard key={talk.id} talk={talk} canRemove={canRemove} />)}
+            {dayTalks.map(talk => <TalkCard key={talk.id} talk={talk} />)}
           </div>
         )}
       </section>

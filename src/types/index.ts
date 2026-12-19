@@ -1,5 +1,4 @@
-export type Track = 'Backend' | 'Frontend' | 'Mobile' | 'Data/ML' | 'DevOps' | 'Architecture';
-
+export type Track = string;
 export type Level = 'BEGINNER' | 'INTERMEDIATE' | 'ADVANCED';
 
 export interface Conference {
@@ -8,10 +7,8 @@ export interface Conference {
   shortDescription: string;
   city: string;
   venue: string;
-  startDate: string; 
-  endDate: string;   
-  coverUrl: string;
-  tracks: Track[];
+  startDate: string;
+  endDate: string;
 }
 
 export interface Speaker {
@@ -20,7 +17,6 @@ export interface Speaker {
   position: string;
   company: string;
   bio: string;
-  photoUrl: string;
 }
 
 export interface Talk {
@@ -29,10 +25,13 @@ export interface Talk {
   title: string;
   description: string;
   speakerId: string;
+  speaker: Speaker;
   track: Track;
-  date: string;      // YYYY-MM-DD
-  startTime: string; // HH:mm
-  endTime: string;   // HH:mm
+  trackId: string;
+  date: string;
+  startTime: string;
+  endTime: string;
   room: string;
-  level: Level;
+  roomId: string;
+  status: 'ACTIVE' | 'CANCELLED';
 }

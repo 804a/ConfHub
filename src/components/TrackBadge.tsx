@@ -11,7 +11,7 @@ const colors: Record<Track, string> = {
 
 export default function TrackBadge({ track }: { track: Track }) {
   return (
-    <span className="badge" style={{ backgroundColor: colors[track], color: '#fff' }}>
+    <span className="badge" style={{ backgroundColor: colors[track] ?? '#495057', color: '#fff' }}>
       {track}
     </span>
   );

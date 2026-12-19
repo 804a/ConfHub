@@ -1,20 +1,11 @@
 import { memo } from 'react';
 import { Link } from 'react-router-dom';
-import { removeScheduleTalk, selectSpeaker, useAppDispatch, useAppSelector } from '../store/store';
 import type { Talk } from '../types';
 import FavoriteButton from './FavoriteButton';
+import ScheduleButton from './ScheduleButton';
 import TrackBadge from './TrackBadge';
-import LevelBadge from './LevelBadge';
 
-interface Props {
-  talk: Talk;
-  canRemove?: boolean;
-}
-
-export default memo(function TalkCard({ talk, canRemove }: Props) {
-  const speaker = useAppSelector(state => selectSpeaker(state, talk.speakerId));
-  const dispatch = useAppDispatch();
-
+export default memo(function TalkCard({ talk }: { talk: Talk }) {
   return (
     <article className="card talk-card">
       <div className="talk-time">
@@ -25,17 +16,13 @@ export default memo(function TalkCard({ talk, canRemove }: Props) {
         <Link to={`/talks/${talk.id}`} className="talk-title">{talk.title}</Link>
         <div className="talk-badges">
           <TrackBadge track={talk.track} />
-          <LevelBadge level={talk.level} />
+          {talk.status === 'CANCELLED' && <span className="meta">Доклад отменён</span>}
         </div>
-        {speaker && <Link to={`/speakers/${speaker.id}`} className="speaker-link">{speaker.name}</Link>}
+        <Link to={`/speakers/${talk.speakerId}`} className="speaker-link">{talk.speaker.name}</Link>
       </div>
       <div className="talk-actions">
-        <FavoriteButton talkId={talk.id} />
-        {canRemove && (
-          <button className="btn btn-secondary" onClick={() => dispatch(removeScheduleTalk(talk.id))}>
-            Удалить из расписания
-          </button>
-        )}
+        <FavoriteButton talk={talk} />
+        <ScheduleButton talk={talk} showAdd={false} />
       </div>
     </article>
   );

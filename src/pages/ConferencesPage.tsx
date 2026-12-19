@@ -1,9 +1,12 @@
 import ConferenceCard from '../components/ConferenceCard';
 import EmptyState from '../components/EmptyState';
-import { selectCatalog, useAppSelector } from '../store/store';
+import { useQuery } from '@tanstack/react-query';
+import { conferencesQuery } from '../query/queries';
+import { QueryStatus } from '../components/QueryStatus';
 
 export default function ConferencesPage() {
-  const conferences = useAppSelector(selectCatalog)?.conferences ?? [];
+  const query = useQuery(conferencesQuery);
+  const conferences = query.data;
 
   return (
     <section className="page">
@@ -14,7 +17,8 @@ export default function ConferencesPage() {
         </div>
       </div>
 
-      {conferences.length === 0 ? (
+      <QueryStatus query={query} />
+      {conferences && (conferences.length === 0 ? (
         <EmptyState
           icon="🎤"
           title="Конференций пока нет"
@@ -26,7 +30,7 @@ export default function ConferencesPage() {
             <ConferenceCard key={conf.id} conference={conf} />
           ))}
         </div>
-      )}
+      ))}
     </section>
   );
 }

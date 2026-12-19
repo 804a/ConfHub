@@ -23,7 +23,7 @@ describe('Фильтры расписания в URL', () => {
     const input = new URLSearchParams('day=2&track=backend&level=ADVANCED&speaker=s2&search=PostgreSQL&sort=speaker');
     const filters = parseScheduleFilters(input, options);
     expect(filters).toEqual({
-      day: '2025-06-11', track: 'Backend', level: 'ADVANCED', speaker: 's2', search: 'PostgreSQL', sort: 'speaker',
+      day: '2025-06-11', track: 'Backend', level: 'ADVANCED', speaker: 's2', room: '', search: 'PostgreSQL', sort: 'speaker',
     });
     const output = writeScheduleFilters(input, filters);
     expect(output.get('day')).toBe('2025-06-11');

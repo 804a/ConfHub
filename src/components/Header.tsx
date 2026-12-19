@@ -1,10 +1,12 @@
 import { Link, NavLink } from 'react-router-dom';
-import { selectFavoriteCount, selectScheduleCount, useAppSelector } from '../store/store';
+import { useQuery } from '@tanstack/react-query';
+import { scheduleQuery } from '../query/queries';
+import { useFavorites } from '../query/savedTalks';
 import './Header.css';
 
 export default function Header() {
-  const scheduleCount = useAppSelector(selectScheduleCount);
-  const favoriteCount = useAppSelector(selectFavoriteCount);
+  const scheduleCount = useQuery({ ...scheduleQuery, refetchOnMount: 'always' }).data?.length ?? 0;
+  const favoriteCount = useFavorites(true).talks.length;
 
   return (
     <header className="topbar">
