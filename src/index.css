@@ -53,3 +53,24 @@ body {
 
 :focus-visible { outline: 2px solid #2649d4; outline-offset: 3px; }
 .topbar :focus-visible { outline-color: #b4c1ff; }
+
+.server-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .75rem 1rem;
+  align-items: baseline;
+  margin-bottom: .75rem;
+}
+
+.server-controls p { flex-basis: 100%; }
+.server-controls details[open] { flex-basis: 100%; }
+.server-controls summary { cursor: pointer; }
+.server-controls .filter-panel { margin-top: .75rem; }
+
+.speaker-initial {
+  display: inline-grid;
+  place-items: center;
+  background: #e7eefb;
+  color: #23395d;
+  font-weight: 700;
+}

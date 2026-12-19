@@ -10,7 +10,7 @@ interface Props {
 export default function SpeakerCard({ speaker, talksCount }: Props) {
   return (
     <article className="card speaker-card">
-      <img src={speaker.photoUrl} alt={speaker.name} className="speaker-photo" />
+      <span aria-hidden="true" className="speaker-photo speaker-initial">{speaker.name.slice(0, 1)}</span>
       <h4>{speaker.name}</h4>
       <p className="meta">{speaker.position}, {speaker.company}</p>
       {talksCount !== undefined && <p className="meta">{talksCount} доклад(ов)</p>}

@@ -5,18 +5,19 @@ import './FilterPanel.css';
 interface Props {
   tracks: Track[];
   speakers: Speaker[];
+  rooms: { id: string; name: string }[];
   filters: ScheduleFilters;
   onChange: (patch: Partial<ScheduleFilters>) => void;
   onReset: () => void;
 }
 
-export default function FilterPanel({ tracks, speakers, filters, onChange, onReset }: Props) {
+export default function FilterPanel({ tracks, speakers, rooms, filters, onChange, onReset }: Props) {
   return (
     <div className="filter-panel" role="group" aria-label="Фильтры расписания">
       <input
         type="search"
-        aria-label="Поиск по названию"
-        placeholder="Поиск по названию…"
+        aria-label="Поиск докладов"
+        placeholder="Поиск докладов…"
         maxLength={120}
         value={filters.search}
         onChange={event => onChange({ search: event.target.value })}
@@ -27,11 +28,13 @@ export default function FilterPanel({ tracks, speakers, filters, onChange, onRes
         <option value="">Все треки</option>
         {tracks.map(track => <option key={track} value={track}>{track}</option>)}
       </select>
-      <select aria-label="Уровень" value={filters.level} onChange={event =>
-        onChange({ level: levelOptions.find(({ value }) => value === event.target.value)?.value ?? '' })
-      }>
-        <option value="">Все уровни</option>
+      <select aria-label="Уровень" value={filters.level} disabled title="API ConfHub не передаёт уровень доклада">
+        <option value="">Уровень не указан</option>
         {levelOptions.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
+      </select>
+      <select aria-label="Зал" value={filters.room} onChange={event => onChange({ room: event.target.value })}>
+        <option value="">Все залы</option>
+        {rooms.map(room => <option key={room.id} value={room.id}>{room.name}</option>)}
       </select>
       <select aria-label="Спикер" value={filters.speaker} onChange={event =>
         onChange({ speaker: event.target.value })
