@@ -17,13 +17,14 @@ export interface ScheduleFilters {
   track: Track | '';
   level: Level | '';
   speaker: string;
+  room: string;
   search: string;
   sort: (typeof sortOptions)[number]['value'];
 }
 
 export function parseScheduleFilters(
   params: URLSearchParams,
-  options: { days: readonly string[]; tracks: readonly Track[]; speakerIds: readonly string[] },
+  options: { days: readonly string[]; tracks: readonly Track[]; speakerIds: readonly string[]; roomIds?: readonly string[] },
 ): ScheduleFilters {
   const day = params.get('day');
   const track = params.get('track')?.toLowerCase();
@@ -34,6 +35,7 @@ export function parseScheduleFilters(
     track: options.tracks.find(value => value.toLowerCase() === track) ?? '',
     level: levelOptions.find(({ value }) => value === params.get('level'))?.value ?? '',
     speaker: options.speakerIds.find(id => id === speaker) ?? '',
+    room: options.roomIds?.find(id => id === params.get('room')) ?? '',
     search: params.get('search')?.slice(0, 120) ?? '',
     sort: sortOptions.find(({ value }) => value === params.get('sort'))?.value ?? 'time',
   };

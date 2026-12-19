@@ -1,6 +1,6 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import Header from './components/Header';
-import CatalogGate from './components/CatalogGate';
+import ServerControls from './components/ServerControls';
 import ConferencesPage from './pages/ConferencesPage';
 import ConferencePage from './pages/ConferencePage';
 import SchedulePage from './pages/SchedulePage';
@@ -16,18 +16,17 @@ export function AppRoutes() {
     <>
       <Header />
       <main className="shell">
+        <ServerControls />
         <Routes>
-          <Route element={<CatalogGate />}>
-            <Route path="/" element={<ConferencesPage />} />
-            <Route path="/conferences" element={<ConferencesPage />} />
-            <Route path="/conferences/:conferenceId" element={<ConferencePage />} />
-            <Route path="/conferences/:conferenceId/schedule" element={<SchedulePage />} />
-            <Route path="/schedule" element={<SchedulePage />} />
-            <Route path="/talks/:talkId" element={<TalkPage />} />
-            <Route path="/speakers/:speakerId" element={<SpeakerPage />} />
-            <Route path="/my-schedule" element={<MySchedulePage />} />
-            <Route path="/favorites" element={<FavoritesPage />} />
-          </Route>
+          <Route path="/" element={<ConferencesPage />} />
+          <Route path="/conferences" element={<ConferencesPage />} />
+          <Route path="/conferences/:conferenceId" element={<ConferencePage />} />
+          <Route path="/conferences/:conferenceId/schedule" element={<SchedulePage />} />
+          <Route path="/schedule" element={<SchedulePage />} />
+          <Route path="/talks/:talkId" element={<TalkPage />} />
+          <Route path="/speakers/:speakerId" element={<SpeakerPage />} />
+          <Route path="/my-schedule" element={<MySchedulePage />} />
+          <Route path="/favorites" element={<FavoritesPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </main>
